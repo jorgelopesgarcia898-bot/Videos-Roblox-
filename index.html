@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generador de Videos Virales estilo Roblox</title>
+  <title>Roblox Viral Video Generator</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Arial Black', 'Segoe UI', sans-serif; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
     body {
       margin: 0;
       padding: 20px;
-      background: linear-gradient(135deg, #1b1f3b, #2a2f5a);
-      color: white;
+      background: radial-gradient(circle at top, #1f2947, #0f1426 70%);
+      color: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -18,367 +18,479 @@
     }
     h1 {
       text-align: center;
-      color: #ffde59;
-      text-shadow: 3px 3px 0 #000;
-      margin-bottom: 10px;
       font-size: 1.6rem;
+      letter-spacing: 0.5px;
+      margin: 5px 0 15px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.6);
     }
-    .panel {
-      background: #ffffff15;
-      backdrop-filter: blur(10px);
-      padding: 15px;
-      border-radius: 15px;
-      border: 2px solid #ffffff30;
+    .card {
       width: 100%;
-      max-width: 500px;
-      margin-bottom: 20px;
+      max-width: 540px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      margin-bottom: 18px;
     }
-    label { font-size: 0.9rem; display: block; margin-bottom: 5px; }
     textarea {
       width: 100%;
-      height: 80px;
-      border-radius: 10px;
-      border: 3px solid #000;
-      padding: 10px;
-      font-size: 1rem;
-      font-family: 'Segoe UI', sans-serif;
-      font-weight: bold;
+      height: 85px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #0d1221;
+      color: #fff;
+      padding: 12px;
+      font-size: 0.98rem;
       resize: none;
+      outline: none;
     }
     .controles {
       display: flex;
       gap: 10px;
-      margin-top: 10px;
       flex-wrap: wrap;
+      margin-top: 12px;
     }
-    select, button {
+    button, select, .toggle-voz {
       flex: 1;
-      padding: 12px;
+      min-width: 130px;
+      padding: 10px 12px;
       border-radius: 10px;
-      border: 3px solid #000;
-      font-size: 0.95rem;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-weight: 600;
+      font-size: 0.9rem;
       cursor: pointer;
-      font-weight: bold;
-      transition: transform 0.1s;
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+      transition: transform 0.12s, background 0.2s;
     }
-    button:active { transform: scale(0.95); }
-    #btnPlay { background: #00e676; color: #000; }
-    #btnGrabar { background: #ff3d57; color: #fff; }
-    select { background: #fff; color: #000; }
-    canvas {
-      border: 5px solid #000;
-      border-radius: 15px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      max-width: 100%;
-      background: #70c5ce;
+    button:hover { background: rgba(255,255,255,0.16); }
+    button:active { transform: scale(0.96); }
+    #btnPlay { background: #2563eb; border-color: #3b82f6; }
+    #btnGrabar { background: #e11d48; border-color: #fb7185; }
+    select { background: #161d33; }
+    .toggle-voz {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
+    .escenas-bar {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      background: #0d1221;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .canvas-wrap {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid rgba(255,255,255,0.18);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+    canvas { display: block; max-width: 100%; height: auto; }
     #estado {
       margin-top: 10px;
-      font-size: 0.9rem;
-      color: #ffde59;
+      font-size: 0.88rem;
+      color: #fde047;
       text-align: center;
-      font-family: sans-serif;
     }
   </style>
 </head>
 <body>
 
-  <h1>🎮 Creador de Historias Roblox</h1>
+  <h1>🎮 Roblox Viral Video Generator</h1>
 
-  <div class="panel">
-    <label for="guion">Escribe tu historia (se divide sola en escenas):</label>
-    <textarea id="guion">En este pueblo todos me odian... excepto mi mejor amigo. Él siempre me defiende de todos. ¡Nunca lo voy a olvidar!</textarea>
-    
+  <div class="card">
+    <textarea id="guion">En este pueblo todos me odian excepto mi amigo. De pronto fuimos al parque a jugar, y luego regresamos a mi casa rápido.</textarea>
+
     <div class="controles">
+      <label class="toggle-voz">
+        <input type="checkbox" id="chkVoz" checked> 🔊 Voz Narradora
+      </label>
       <select id="duracion">
-        <option value="15">Duración: 15 seg</option>
-        <option value="30" selected>Duración: 30 seg</option>
+        <option value="15">Duración: 15s</option>
+        <option value="30" selected>Duración: 30s</option>
       </select>
-      <button id="btnPlay">▶ Vista Previa</button>
-      <button id="btnGrabar">🔴 Descargar Video</button>
     </div>
-    <div id="estado">Listo para crear tu video viral.</div>
+
+    <div class="controles">
+      <button id="btnPlay">▶ Generar Video</button>
+      <button id="btnGrabar">⬇ Descargar WebM</button>
+    </div>
+
+    <div class="escenas-bar" id="escenasDetectadas">
+      Escenas: [Pueblo] → [Parque] → [Casa]
+    </div>
+    <div id="estado">Listo para generar tu historia con voz y escenas automáticas.</div>
   </div>
 
-  <!-- Formato vertical 9:16 para TikTok / Shorts / Reels -->
-  <canvas id="pantalla" width="360" height="640"></canvas>
+  <div class="canvas-wrap">
+    <canvas id="pantalla" width="360" height="640"></canvas>
+  </div>
 
   <script>
     const canvas = document.getElementById('pantalla');
     const ctx = canvas.getContext('2d');
-    const btnPlay = document.getElementById('btnPlay');
-    const btnGrabar = document.getElementById('btnGrabar');
     const inputGuion = document.getElementById('guion');
     const selectDuracion = document.getElementById('duracion');
+    const chkVoz = document.getElementById('chkVoz');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnGrabar = document.getElementById('btnGrabar');
+    const escenasDiv = document.getElementById('escenasDetectadas');
     const estado = document.getElementById('estado');
 
-    let animacionId = null;
-    let tiempoInicio = 0;
+    // Estrellas fijas para que no parpadeen loco
+    const estrellas = Array.from({ length: 140 }, () => ({
+      x: Math.random() * 360,
+      y: Math.random() * 360,
+      r: Math.random() * 1.6 + 0.4,
+      a: Math.random() * 0.7 + 0.3
+    }));
+
+    let animId = null;
     let enReproduccion = false;
+    let tiempoInicio = 0;
 
-    // Función para dibujar un personaje estilo Roblox (Noob / Avatar de bloques)
-    function dibujarPersonaje(x, y, escala, colorPiel, colorCamisa, colorPantalon, tiempo, hablando, triste) {
+    // Detectar qué escenario pide cada frase
+    function detectarEscenario(frase) {
+      const f = frase.toLowerCase();
+      if (f.includes('parque') || f.includes('árbol') || f.includes('jugar') || f.includes('plaza')) return 'parque';
+      if (f.includes('casa') || f.includes('cuarto') || f.includes('hogar') || f.includes('puerta') || f.includes('adentro')) return 'casa';
+      return 'pueblo';
+    }
+
+    function obtenerEscenas(texto) {
+      const frases = (texto.match(/[^.!?]+[.!?]*/g) || [texto])
+        .map(s => s.trim())
+        .filter(Boolean);
+      return frases.map(frase => ({
+        frase,
+        palabras: frase.split(/\s+/).filter(Boolean),
+        tipo: detectarEscenario(frase)
+      }));
+    }
+
+    function actualizarBarraEscenas() {
+      const escenas = obtenerEscenas(inputGuion.value);
+      const etiquetas = escenas.map((e, i) => {
+        const icon = e.tipo === 'parque' ? '🌳 Parque' : e.tipo === 'casa' ? '🏠 Casa' : '🏘️ Pueblo';
+        return `[Escena ${i + 1}: ${icon}]`;
+      });
+      escenasDiv.textContent = etiquetas.join(' → ');
+    }
+    inputGuion.addEventListener('input', actualizarBarraEscenas);
+    actualizarBarraEscenas();
+
+    // Cielo estrellado degradado como tu imagen
+    function dibujarCielo(t) {
+      const grad = ctx.createLinearGradient(0, 0, 0, 440);
+      grad.addColorStop(0, '#0d1440');
+      grad.addColorStop(0.55, '#463399');
+      grad.addColorStop(1, '#7961d4');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 360, 440);
+
+      estrellas.forEach((s, i) => {
+        const brillo = s.a + Math.sin(t * 2 + i) * 0.2;
+        ctx.fillStyle = `rgba(255,255,255,${Math.max(0.15, Math.min(1, brillo))})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function dibujarCajaRedonda(x, y, w, h, r, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+    }
+
+    function dibujarFarol(x, yBase) {
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(x - 3, yBase - 95, 6, 95);
+      // Halo de luz
+      const halo = ctx.createRadialGradient(x, yBase - 102, 4, x, yBase - 102, 34);
+      halo.addColorStop(0, 'rgba(255,244,160,0.85)');
+      halo.addColorStop(1, 'rgba(255,244,160,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x, yBase - 102, 34, 0, Math.PI * 2);
+      ctx.fill();
+      dibujarCajaRedonda(x - 9, yBase - 110, 18, 16, 6, '#fde68a');
+    }
+
+    function dibujarArbol(x, yBase) {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(x - 6, yBase - 55, 12, 55);
+      dibujarCajaRedonda(x - 28, yBase - 100, 56, 48, 10, '#1e845c');
+      dibujarCajaRedonda(x - 22, yBase - 106, 44, 38, 10, '#38a169');
+    }
+
+    function dibujarCasa(x, yBase, w, h, colorPared, colorTecho, colorPuerta) {
+      // Pared
+      dibujarCajaRedonda(x, yBase - h, w, h, 4, colorPared);
+      // Techo doble 3D
+      dibujarCajaRedonda(x - 10, yBase - h - 18, w + 20, 22, 6, colorTecho);
+      dibujarCajaRedonda(x + w * 0.2, yBase - h - 30, w * 0.6, 14, 5, colorTecho);
+      // Puerta
+      const pw = w * 0.36;
+      const ph = h * 0.72;
+      const px = x + (w - pw) / 2;
+      dibujarCajaRedonda(px, yBase - ph, pw, ph, 3, colorPuerta);
+      // Manija
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(px + pw - 8, yBase - ph / 2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Ventanas brillantes
+      const drawVentana = (vx, vy) => {
+        dibujarCajaRedonda(vx, vy, 28, 30, 3, '#fff9c4');
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(vx, vy, 28, 30);
+        ctx.beginPath();
+        ctx.moveTo(vx + 14, vy); ctx.lineTo(vx + 14, vy + 30);
+        ctx.moveTo(vx, vy + 15); ctx.lineTo(vx + 28, vy + 15);
+        ctx.stroke();
+      };
+      if (w > 110) {
+        drawVentana(x + 12, yBase - h * 0.58);
+        drawVentana(x + w - 40, yBase - h * 0.58);
+      }
+    }
+
+    function dibujarPersonaje(x, y, camisa, pantalon, t, caminando, triste) {
       ctx.save();
-      // Animación de rebote al caminar/hablar
-      const rebote = hablando ? Math.abs(Math.sin(tiempo * 8)) * 8 : Math.sin(tiempo * 3) * 3;
-      ctx.translate(x, y - rebote);
-      ctx.scale(escala, escala);
+      const bob = caminando ? Math.abs(Math.sin(t * 9)) * 7 : Math.sin(t * 3) * 2;
+      ctx.translate(x, y - bob);
 
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#000';
+      // Sombra en el piso
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 56 + bob, 26, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       // Piernas
-      const movPierna = Math.sin(tiempo * 6) * (hablando ? 10 : 2);
-      ctx.fillStyle = colorPantalon;
-      ctx.fillRect(-28, 35, 25, 50 + movPierna * 0.2);
-      ctx.strokeRect(-28, 35, 25, 50 + movPierna * 0.2);
-      ctx.fillRect(3, 35, 25, 50 - movPierna * 0.2);
-      ctx.strokeRect(3, 35, 25, 50 - movPierna * 0.2);
+      const step = caminando ? Math.sin(t * 9) * 8 : 0;
+      dibujarCajaRedonda(-20, 22, 18, 34 + step * 0.25, 4, pantalon);
+      dibujarCajaRedonda(2, 22, 18, 34 - step * 0.25, 4, pantalon);
 
-      // Torso
-      ctx.fillStyle = colorCamisa;
-      ctx.fillRect(-30, -25, 60, 62);
-      ctx.strokeRect(-30, -25, 60, 62);
+      // Torso (camisa naranja suave 3D)
+      dibujarCajaRedonda(-24, -22, 48, 48, 8, camisa);
 
       // Brazos
-      ctx.fillStyle = colorPiel;
       ctx.save();
-      ctx.translate(-35, -20);
-      ctx.rotate(hablando ? -0.4 + Math.sin(tiempo * 10) * 0.3 : 0.1);
-      ctx.fillRect(-20, 0, 22, 55);
-      ctx.strokeRect(-20, 0, 22, 55);
+      ctx.translate(-26, -18);
+      ctx.rotate(caminando ? -0.25 + Math.sin(t * 9) * 0.25 : 0.12);
+      dibujarCajaRedonda(-11, 0, 14, 38, 6, camisa);
+      dibujarCajaRedonda(-10, 32, 12, 10, 4, '#f3d2c1');
       ctx.restore();
 
       ctx.save();
-      ctx.translate(35, -20);
-      ctx.rotate(hablando ? 0.4 - Math.sin(tiempo * 10) * 0.3 : -0.1);
-      ctx.fillRect(-2, 0, 22, 55);
-      ctx.strokeRect(-2, 0, 22, 55);
+      ctx.translate(26, -18);
+      ctx.rotate(caminando ? 0.25 - Math.sin(t * 9) * 0.25 : -0.12);
+      dibujarCajaRedonda(-3, 0, 14, 38, 6, camisa);
+      dibujarCajaRedonda(-2, 32, 12, 10, 4, '#f3d2c1');
       ctx.restore();
 
-      // Cabeza amarilla/piel clásica
-      ctx.fillStyle = colorPiel;
-      ctx.beginPath();
-      ctx.roundRect(-24, -75, 48, 48, 8);
-      ctx.fill();
-      ctx.stroke();
+      // Cabeza redondeada estilo imagen
+      dibujarCajaRedonda(-22, -68, 44, 46, 10, '#f3d2c1');
 
-      // Ojos
-      ctx.fillStyle = '#000';
-      ctx.beginPath();
-      ctx.arc(-9, -54, 4, 0, Math.PI * 2);
-      ctx.arc(9, -54, 4, 0, Math.PI * 2);
-      ctx.fill();
+      // Cabello café
+      dibujarCajaRedonda(-24, -74, 48, 18, 7, '#5c3a21');
+      dibujarCajaRedonda(-24, -64, 10, 22, 4, '#5c3a21');
+      dibujarCajaRedonda(14, -64, 10, 22, 4, '#5c3a21');
 
-      // Boca (Triste o Feliz)
+      // Ojos y cejas
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-13, -50, 9, 9);
+      ctx.fillRect(4, -50, 9, 9);
+      ctx.fillStyle = '#111';
+      ctx.fillRect(-10, -48, 5, 5);
+      ctx.fillRect(7, -48, 5, 5);
+      ctx.fillStyle = '#4a2e19';
+      ctx.fillRect(-14, -55, 11, 3);
+      ctx.fillRect(3, -55, 11, 3);
+
+      // Boca
+      ctx.strokeStyle = '#991b1b';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.lineWidth = 3.5;
       if (triste) {
-        ctx.arc(0, -35, 9, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.arc(0, -30, 7, Math.PI * 1.15, Math.PI * 1.85);
       } else {
-        ctx.arc(0, -45, 9, Math.PI * 0.15, Math.PI * 0.85);
+        ctx.arc(0, -36, 7, Math.PI * 0.15, Math.PI * 0.85);
       }
       ctx.stroke();
 
       ctx.restore();
     }
 
-    // Función para dibujar el pueblo estilo Brookhaven / Roblox
-    function dibujarEscenario(tiempo, modoOscuro) {
-      // Cielo
-      const gradCielo = ctx.createLinearGradient(0, 0, 0, 420);
-      if (modoOscuro) {
-        gradCielo.addColorStop(0, '#1e2749');
-        gradCielo.addColorStop(1, '#4e5d94');
+    function dibujarEscenario(tipo, t) {
+      dibujarCielo(t);
+
+      // Suelo y banqueta
+      ctx.fillStyle = '#5fb38e';
+      ctx.fillRect(0, 440, 360, 200);
+      ctx.fillStyle = '#a59ee0';
+      ctx.fillRect(0, 452, 360, 14);
+      // Calle morada/azul
+      ctx.fillStyle = '#514ca6';
+      ctx.fillRect(0, 466, 360, 46);
+      // Líneas amarillas
+      ctx.fillStyle = '#fde047';
+      for (let x = -20; x < 380; x += 65) {
+        ctx.fillRect(x, 487, 32, 5);
+      }
+
+      if (tipo === 'pueblo') {
+        dibujarCasa(-60, 452, 115, 125, '#f9a8d4', '#be185d', '#9a3412');
+        dibujarCasa(88, 452, 184, 150, '#22a7f0', '#1d4ed8', '#a14d1c');
+        dibujarCasa(305, 452, 115, 125, '#fde047', '#9333ea', '#9a3412');
+        dibujarArbol(56, 452);
+        dibujarArbol(295, 452);
+        dibujarFarol(48, 452);
+        dibujarFarol(280, 452);
+      } else if (tipo === 'parque') {
+        dibujarArbol(48, 452);
+        dibujarArbol(125, 452);
+        dibujarArbol(245, 452);
+        dibujarArbol(320, 452);
+        // Banca del parque
+        dibujarCajaRedonda(135, 422, 90, 10, 3, '#b45309');
+        dibujarCajaRedonda(135, 405, 90, 12, 3, '#d97706');
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(142, 430, 8, 22);
+        ctx.fillRect(210, 430, 8, 22);
+        dibujarFarol(85, 452);
+        dibujarFarol(275, 452);
       } else {
-        gradCielo.addColorStop(0, '#4facfe');
-        gradCielo.addColorStop(1, '#b3e5fc');
-      }
-      ctx.fillStyle = gradCielo;
-      ctx.fillRect(0, 0, canvas.width, 420);
-
-      // Sol o Luna
-      ctx.fillStyle = modoOscuro ? '#f5f6fa' : '#ffde59';
-      ctx.beginPath();
-      ctx.arc(290, 80, 35, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Nubes de bloques
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      const nubeX = (tiempo * 15) % (canvas.width + 120) - 60;
-      ctx.fillRect(nubeX, 90, 80, 25);
-      ctx.fillRect(nubeX + 20, 75, 40, 20);
-
-      // Casas cuadradas estilo Roblox
-      const coloresCasa = ['#ff6b6b', '#ffd93d', '#6bcb77'];
-      for (let i = 0; i < 3; i++) {
-        const cx = 20 + i * 120;
-        ctx.fillStyle = coloresCasa[i];
-        ctx.fillRect(cx, 310, 90, 110);
-        ctx.strokeStyle = '#000';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(cx, 310, 90, 110);
-        // Techo
-        ctx.fillStyle = '#333';
-        ctx.fillRect(cx - 5, 295, 100, 18);
-        // Ventana
-        ctx.fillStyle = modoOscuro ? '#ffde59' : '#74b9ff';
-        ctx.fillRect(cx + 25, 335, 40, 35);
-        ctx.strokeRect(cx + 25, 335, 40, 35);
-      }
-
-      // Pasto y calle con textura de studs
-      ctx.fillStyle = '#2ecc71';
-      ctx.fillRect(0, 420, canvas.width, 220);
-      ctx.fillStyle = '#34495e';
-      ctx.fillRect(0, 470, canvas.width, 130);
-
-      // Líneas de la calle
-      ctx.fillStyle = '#ffde59';
-      for (let x = 10; x < canvas.width; x += 60) {
-        ctx.fillRect(x, 530, 35, 8);
+        // Interior / frente de casa cercana
+        dibujarCasa(45, 452, 270, 195, '#38bdf8', '#1d4ed8', '#9a3412');
+        dibujarFarol(26, 452);
+        dibujarFarol(334, 452);
       }
     }
 
-    // Función para dibujar subtítulos virales centrados con borde negro grueso
-    function dibujarSubtitulo(texto, y) {
+    function dibujarSubtitulo(palabra, y) {
       ctx.save();
-      ctx.font = 'bold 26px "Arial Black", sans-serif';
+      ctx.font = '900 34px "Arial Black", sans-serif';
       ctx.textAlign = 'center';
-      ctx.lineWidth = 7;
+      ctx.lineWidth = 9;
       ctx.strokeStyle = '#000';
-      ctx.fillStyle = '#ffde59';
-
-      const palabras = texto.split(' ');
-      let linea = '';
-      const lineas = [];
-      for (let n = 0; n < palabras.length; n++) {
-        const testLinea = linea + palabras[n] + ' ';
-        if (ctx.measureText(testLinea).width > 310 && n > 0) {
-          lineas.push(linea.trim());
-          linea = palabras[n] + ' ';
-        } else {
-          linea = testLinea;
-        }
-      }
-      lineas.push(linea.trim());
-
-      lineas.forEach((l, i) => {
-        ctx.strokeText(l, canvas.width / 2, y + i * 32);
-        ctx.fillText(l, canvas.width / 2, y + i * 32);
-      });
+      ctx.fillStyle = '#fff';
+      ctx.strokeText(palabra, 180, y);
+      ctx.fillText(palabra, 180, y);
       ctx.restore();
     }
 
-    // Dividir el guion en frases cortas
-    function obtenerFrases(texto) {
-      const partes = texto.match(/[^.!?]+[.!?]*/g) || [texto];
-      return partes.map(p => p.trim()).filter(p => p.length > 0);
+    function hablar(texto) {
+      if (!chkVoz.checked || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(texto);
+      utter.lang = 'es-MX';
+      utter.rate = 1.05;
+      window.speechSynthesis.speak(utter);
     }
 
-    function renderizarFrame(ahora, duracionTotalMs, onTerminar) {
+    function render(ahora, duracionMs, onDone) {
       if (!enReproduccion) return;
       const transcurrido = ahora - tiempoInicio;
-      const progreso = Math.min(transcurrido / duracionTotalMs, 1);
+      const progreso = Math.min(transcurrido / duracionMs, 1);
       const t = transcurrido / 1000;
 
-      const frases = obtenerFrases(inputGuion.value);
-      const indiceFrase = Math.min(
-        Math.floor(progreso * frases.length),
-        frases.length - 1
+      const escenas = obtenerEscenas(inputGuion.value);
+      const idxEscena = Math.min(Math.floor(progreso * escenas.length), escenas.length - 1);
+      const escena = escenas[idxEscena];
+
+      // Progreso dentro de la escena actual
+      const tamEscena = 1 / escenas.length;
+      const progEscena = (progreso - idxEscena * tamEscena) / tamEscena;
+      const idxPalabra = Math.min(
+        Math.floor(progEscena * escena.palabras.length),
+        escena.palabras.length - 1
       );
-      const fraseActual = frases[indiceFrase] || '';
+      const palabraActual = escena.palabras[idxPalabra] || '';
 
-      // Detecta si la frase suena triste/dramática para cambiar el cielo y la cara
-      const esTriste = /odian|solo|triste|malo|llor/i.test(fraseActual);
-      const hablaAmigo = /amigo|defiende|mejor/i.test(fraseActual);
+      const esTriste = /odian|solo|triste|malo|llor/i.test(escena.frase);
+      const hayAmigo = /amigo|juntos|fuimos|defiende/i.test(escena.frase);
 
-      // Efecto de zoom sutil viral
-      const zoom = 1 + Math.sin(t * 0.8) * 0.03;
-      ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.scale(zoom, zoom);
-      ctx.translate(-canvas.width / 2, -canvas.height / 2);
+      dibujarEscenario(escena.tipo, t);
 
-      dibujarEscenario(t, esTriste);
+      // Personaje caminando ligeramente
+      const xMain = 105 + Math.sin(t * 0.7) * 18;
+      dibujarPersonaje(xMain, 435, '#ff5c28', '#2c3e75', t, true, esTriste);
 
-      // Personaje principal (tú)
-      dibujarPersonaje(115, 445, 1.0, '#f5cd79', '#ff4757', '#1e90ff', t, !hablaAmigo, esTriste);
+      if (hayAmigo) {
+        dibujarPersonaje(xMain + 100, 435, '#10b981', '#334155', t + 0.8, true, false);
+      }
 
-      // Tu mejor amigo (aparece feliz al lado)
-      dibujarPersonaje(245, 445, 1.0, '#ffeaa7', '#00b894', '#2d3436', t + 1, hablaAmigo, false);
-
-      ctx.restore();
-
-      // Etiqueta superior viral
-      ctx.fillStyle = '#00000090';
-      ctx.fillRect(0, 0, canvas.width, 40);
+      // Indicador superior estilo app
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      dibujarCajaRedonda(18, 18, 324, 30, 12, 'rgba(0,0,0,0.45)');
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`HISTORIA ROBLOX • ${Math.ceil(t)}s / ${duracionTotalMs / 1000}s`, canvas.width / 2, 25);
+      ctx.fillText(`● ${escena.tipo.toUpperCase()} • ${Math.ceil(t)}s / ${duracionMs/1000}s`, 180, 38);
 
-      // Subtítulo grande en el centro-abajo
-      dibujarSubtitulo(fraseActual.toUpperCase(), 210);
-
-      // Barra de progreso abajo
-      ctx.fillStyle = '#ff3d57';
-      ctx.fillRect(0, canvas.height - 8, canvas.width * progreso, 8);
+      // Subtítulo palabra por palabra como en tu captura
+      dibujarSubtitulo(palabraActual, 515);
 
       if (progreso < 1) {
-        animacionId = requestAnimationFrame((now) => renderizarFrame(now, duracionTotalMs, onTerminar));
+        animId = requestAnimationFrame((now) => render(now, duracionMs, onDone));
       } else {
         enReproduccion = false;
-        if (onTerminar) onTerminar();
+        if (onDone) onDone();
       }
     }
 
-    // Dibujo inicial estático
-    dibujarEscenario(0, false);
-    dibujarPersonaje(115, 445, 1.0, '#f5cd79', '#ff4757', '#1e90ff', 0, false, true);
-    dibujarPersonaje(245, 445, 1.0, '#ffeaa7', '#00b894', '#2d3436', 0, false, false);
-    dibujarSubtitulo('ESCRIBE TU HISTORIA ARRIBA', 210);
+    // Vista inicial estática idéntica al estilo
+    dibujarEscenario('pueblo', 0);
+    dibujarPersonaje(96, 435, '#ff5c28', '#2c3e75', 0, false, false);
+    dibujarSubtitulo('En', 515);
 
     btnPlay.addEventListener('click', () => {
-      cancelAnimationFrame(animacionId);
+      cancelAnimationFrame(animId);
       const duracionMs = parseInt(selectDuracion.value) * 1000;
       enReproduccion = true;
       tiempoInicio = performance.now();
-      estado.textContent = 'Reproduciendo vista previa...';
-      renderizarFrame(tiempoInicio, duracionMs, () => {
-        estado.textContent = 'Vista previa terminada.';
+      hablar(inputGuion.value);
+      estado.textContent = 'Reproduciendo animación y voz narradora...';
+      render(tiempoInicio, duracionMs, () => {
+        estado.textContent = 'Video finalizado.';
       });
     });
 
     btnGrabar.addEventListener('click', () => {
-      cancelAnimationFrame(animacionId);
+      cancelAnimationFrame(animId);
       const duracionMs = parseInt(selectDuracion.value) * 1000;
       const stream = canvas.captureStream(30);
       const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
       const chunks = [];
 
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.push(e.data);
-      };
-
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
         const blob = new Blob(chunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
+        a.href = URL.createObjectURL(blob);
         a.download = 'historia-roblox-viral.webm';
         a.click();
-        estado.textContent = '✅ ¡Video descargado como historia-roblox-viral.webm!';
+        estado.textContent = '✅ ¡Descargado como historia-roblox-viral.webm!';
       };
 
       recorder.start();
       enReproduccion = true;
       tiempoInicio = performance.now();
-      estado.textContent = '🔴 Grabando video... no cierres la pestaña hasta que termine.';
-
-      renderizarFrame(tiempoInicio, duracionMs, () => {
-        recorder.stop();
-      });
+      hablar(inputGuion.value);
+      estado.textContent = '🔴 Grabando video... espera a que termine.';
+      render(tiempoInicio, duracionMs, () => recorder.stop());
     });
   </script>
 </body>
